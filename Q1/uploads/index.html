@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="file"],
+        button {
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        button:focus {
+            border-color: #007BFF;
+        }
+
+        input[type="file"] {
+            padding: 5px;
+        }
+
+        button {
+            background-color: #007BFF;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .error {
+            color: red;
+            font-size: 0.875rem;
+            margin-top: 5px;
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .radio-group label,
+        .checkbox-group label {
+            font-size: 1rem;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>User Registration</h1>
+        <form id="registrationForm" action="/submit" method="POST" enctype="multipart/form-data">
+            <div>
+                <label for="username">Username:</label>
+                <input type="text" name="username" id="username">
+                <span id="usernameError" class="error"></span>
+            </div>
+
+            <div>
+                <label for="password">Password:</label>
+                <input type="password" name="password" id="password">
+                <span id="passwordError" class="error"></span>
+            </div>
+
+            <div>
+                <label for="confirmPassword">Confirm Password:</label>
+                <input type="password" name="confirmPassword" id="confirmPassword">
+                <span id="confirmPasswordError" class="error"></span>
+            </div>
+
+            <div>
+                <label for="email">Email:</label>
+                <input type="text" name="email" id="email">
+                <span id="emailError" class="error"></span>
+            </div>
+
+            <div class="radio-group">
+                <label>Gender:</label>
+                <label>
+                    <input type="radio" name="gender" value="Male"> Male
+                </label>
+                <label>
+                    <input type="radio" name="gender" value="Female"> Female
+                </label>
+                <label>
+                    <input type="radio" name="gender" value="Other"> Other
+                </label>
+                <span id="genderError" class="error"></span>
+            </div>
+
+            <div class="checkbox-group">
+                <label>Hobbies:</label>
+                <label>
+                    <input type="checkbox" name="hobbies" value="Reading"> Reading
+                </label>
+                <label>
+                    <input type="checkbox" name="hobbies" value="Traveling"> Traveling
+                </label>
+                <label>
+                    <input type="checkbox" name="hobbies" value="Drawing"> Drawing
+                </label>
+                <span id="hobbiesError" class="error"></span>
+            </div>
+
+            <div>
+                <label for="pics">Upload files:</label>
+                <input type="file" name="pics" accept="image/*" multiple>
+                <span id="picsError" class="error"></span>
+            </div>
+
+            <div>
+                <button type="submit">Submit</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', function (event) {
+            event.preventDefault(); // Prevent form from submitting the usual way
+
+            const formData = new FormData(this);
+            const errors = {};
+
+            document.querySelectorAll('.error').forEach(error => error.textContent = '');
+
+            if (!formData.get('username')) errors.username = 'Username is required';
+            if (!formData.get('password') || formData.get('password').length < 6) errors.password = 'Password must be at least 6 characters';
+            if (formData.get('password') !== formData.get('confirmPassword')) errors.confirmPassword = 'Passwords do not match';
+            if (formData.get('email') && !/\S+@\S+\.\S+/.test(formData.get('email'))) errors.email = 'Invalid email address';
+            if (!formData.get('gender')) errors.gender = 'Gender is required';
+            if (!formData.getAll('hobbies').length) errors.hobbies = 'At least one hobby must be selected';
+
+            if (Object.keys(errors).length > 0) {
+                Object.keys(errors).forEach(field => {
+                    document.getElementById(`${field}Error`).textContent = errors[field];
+                });
+                return;
+            }
+
+            fetch('/submit', {
+                method: 'POST',
+                body: formData,
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Registration successful!');
+                        window.location.href = "/success"; 
+                    }
+                })
+
+                .catch(error => {
+                    console.error('Error submitting form:', error);
+                    alert('Error submitting the form!');
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+    "cookie": {
+        "originalMaxAge": 3600000,
+        "expires": "2025-08-20T04:06:42.523Z",
+        "secure": false,
+        "httpOnly": true,
+        "path": "/"
+    },
+    "__lastAccess": 1755659202524
+}
